@@ -6,3 +6,8 @@ __pycache__/
 *.pyc
 venv/
 .scratch/
+.agents/
+.claude/
+CLAUDE.md
+skills-lock.json
+docs/agents/

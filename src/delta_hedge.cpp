@@ -3,9 +3,7 @@
 #include <cmath>
 #include <iostream>
 
-// Fitted quadratic from Day 6's smile-fitting (src/fit_smile.py output).
-// Replace these three with the actual printed coefficients:
-//   Fit: IV(K) = a*K^2 + b*K + c
+// Quadratic smile fit from src/fit_smile.py: IV(K) = a*K^2 + b*K + c
 double smileImpliedVol(double strike) {
     double a = 2.267419e-05;
     double b = -1.468070e-02;
