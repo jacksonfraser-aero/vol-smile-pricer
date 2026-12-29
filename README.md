@@ -8,7 +8,7 @@ This continues my IB Extended Essay, where I derived Black-Scholes and pointed o
 
 1. Black-Scholes closed-form pricer, binomial tree, and the Greeks - the baseline model
 2. Pull an options chain and back out implied vol per strike using Newton-Raphson
-3. Curve fitting to the smile (quadratic-in-strike)
+3. Curve fitting to the smile (quadratic-in-strike), checked for arbitrage against a lognormal mixture
 4. Run a delta-hedge using flat vol or smile-implied vol and look at the P&L
 
 ## Stack
@@ -28,6 +28,20 @@ Fit a quadratic-in-strike curve to the smile:
 $$IV(K) = 2.267419 \times 10^{-5} \cdot K^2 - 1.468070 \times 10^{-2} \cdot K + 2.6491$$
 
 RMSE of 0.0139 (1.4 vol pts) on the ~31 market-implied points.
+
+### Checking the quadratic for arbitrage
+
+A quadratic in strike is easy to fit but nothing stops it implying prices that allow arbitrage. To check, I also fitted the lognormal mixture of Brigo and Mercurio (2002), where each call price is a weighted average of Black-Scholes prices, so the smile it gives is arbitrage-free by construction (`src/fit_mixture.py`). I then checked every fit using the risk-neutral density implied by the second derivative of the call price in strike, on strikes from 50% to 150% of spot.
+
+| Fit | Parameters | RMSE (vol pts) | Worst error (vol pts) | Inside bid-ask | Arbitrage |
+|---|---|---|---|---|---|
+| Quadratic | 3 | 1.39 | 4.30 | 29/31 | Call prices rise with strike from K = 399.50 |
+| Lognormal mixture, 2 components | 3 | 1.99 | 5.54 | 22/31 | None |
+| Shifted mixture, shift left free | 4 | 1.29 | 3.64 | 29/31 | None |
+
+A third component and a non-negative shift both converged to the same fit as two components. With the shift left free, the fit keeps improving as the shift goes towards minus infinity, where the model turns into a mixture of normals and allows a small chance (about 3 in a billion) of a negative stock price, so I don't count it as a better model.
+
+So the quadratic fits the quoted strikes better, but it breaks at the top end, where it curves upward and calls get dearer as the strike rises. The hedge below uses K = 350, well inside the range where the quadratic is arbitrage-free. Fits and densities at `plots/mixture_vs_quadratic.png`.
 
 ### P&L of the delta-hedge: flat vol and smile-implied vol
 
@@ -71,13 +85,15 @@ That self-financing test caught a real bug: the hedger was being rebalanced befo
 
 A separate test checks that premium vol and hedge vol can be set independently, which guards the fix for the premium contamination in my original flat vs smile comparison (explained in the hedging results above).
 
+The lognormal mixture has its own pytest suite (`tests/python/test_lognormal_mixture.py`): a single component reproduces Black-Scholes, prices satisfy put-call parity and the no-arbitrage bounds, the density is non-negative and integrates to one, and a zero shift reproduces the unshifted mixture exactly.
+
 ## Limitations
 
 - The smile uses calls only, so strikes below spot are in-the-money calls rather than out-of-the-money puts, which are usually the better-quoted side there.
 - One expiry, one underlying, and one snapshot of the chain, pulled on a weekend, so the mid prices are the previous close.
 - AAPL options are American and AAPL pays dividends; the Black-Scholes inversion ignores both.
-- The Python fit uses 25/365 years to expiry and the C++ hedge uses 26/365; this moves the numbers slightly and is next to fix.
+- The Python fits use 25/365 years to expiry and the C++ hedge uses 26/365; this moves the numbers slightly and is next to fix.
 
 ## Status
 
-Phases 1 to 4 are finished, plus a Monte Carlo check of the hedging comparison.
+Phases 1 to 4 are finished, plus a Monte Carlo check of the hedging comparison and an arbitrage check of the smile fit.
