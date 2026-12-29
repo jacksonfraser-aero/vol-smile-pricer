@@ -2,9 +2,7 @@
 
 ![tests](https://github.com/jacksonfraser-aero/vol-smile-pricer/actions/workflows/tests.yml/badge.svg)
 
-A pricing project that picks up where my IB EE left off. While deriving Black-Scholes in the EE, I emphasised its biggest limitation: it says volatility is fixed, but it's not in the real world. Here, I take that key flaw and turn it into something visible that can be actively traded, rather than just a known weakness.
-
-The plan was to build the standard pricer, measure how far real option prices are from its constant-volatility assumption (the "smile"), fit a curve to it, and then test what hedging with the wrong volatility actually costs.
+This continues my IB Extended Essay, where I derived Black-Scholes and pointed out its biggest limitation: it assumes volatility is constant. Here I built the standard pricer, measured how far real option prices are from that assumption (the "smile"), fitted a curve to it, and then tested what hedging with the wrong volatility actually costs.
 
 ## Structure
 
@@ -12,7 +10,6 @@ The plan was to build the standard pricer, measure how far real option prices ar
 2. Pull an options chain and back out implied vol per strike using Newton-Raphson
 3. Curve fitting to the smile (quadratic-in-strike)
 4. Run a delta-hedge using flat vol or smile-implied vol and look at the P&L
-5. (if time) plug the smile-implied vol into my other project: [kelly-betting-simulator](https://github.com/jacksonfraser-aero/kelly-betting-simulator)
 
 ## Stack
 
@@ -83,4 +80,4 @@ A separate test checks that premium vol and hedge vol can be set independently, 
 
 ## Status
 
-All phases 1-4 finished, plus a Monte Carlo check of the hedging comparison. Kelly project tie-in to be done if time available in phase 5.
+Phases 1 to 4 are finished, plus a Monte Carlo check of the hedging comparison.
